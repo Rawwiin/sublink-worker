@@ -21,9 +21,10 @@ function toStringArray(value) {
 // Rule identifiers are interpolated into rule-set download URLs (e.g. `${BASE}${site}.srs`).
 // To prevent SSRF / URL-injection (CWE-918) via user-supplied customRules, restrict
 // site/ip identifiers to a conservative charset matching upstream rule-set filenames:
-// letters, digits, hyphen, underscore, dot. We also reject `..` sequences and any
-// leading dot to prevent path traversal within the base URL path.
-const SAFE_RULE_ID_RE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
+// letters, digits, hyphen, underscore, dot, `!` markers, and one trailing `@attribute`
+// filter. We also reject `..` sequences and any leading dot to prevent path traversal
+// within the base URL path.
+const SAFE_RULE_ID_RE = /^(?!.*\.\.)[A-Za-z0-9_!-]+(?:\.[A-Za-z0-9_!-]+)*(?:@[A-Za-z0-9_-]+)?$/;
 
 function sanitizeRuleIds(values) {
 	return toStringArray(values).filter(v => SAFE_RULE_ID_RE.test(v) && !v.includes('..'));
